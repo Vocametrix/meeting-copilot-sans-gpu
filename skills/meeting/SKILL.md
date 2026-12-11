@@ -1,0 +1,66 @@
+---
+name: meeting
+description: Mode réunion pour un PC sans carte graphique. Transcrit la réunion en direct par l'API Vocametrix (micro = « Moi », son du PC = « Autres »), lit la transcription toutes les minutes et commente dans le terminal (questions posées, décisions, actions, réponses tirées du dossier de travail). À la fin, écrit le compte rendu dans meetings/ et efface la transcription. Arguments : langue (fr par défaut, en, de…), « casque », « fin » pour terminer, « index » pour refaire l'index du dossier.
+argument-hint: "[langue] [casque] | fin | index"
+---
+
+# Mode réunion (sans carte graphique)
+
+Arguments reçus : `$ARGUMENTS`
+
+Le dossier courant est le dossier de travail de l'utilisateur : c'est la seule source de contexte pour répondre pendant la réunion, et le compte rendu y est écrit. Le son est transcrit par l'API Vocametrix (Azure Speech, Europe du Nord) : le texte de la réunion passe chez Vocametrix puis chez Claude. Aucun son n'est enregistré sur le disque.
+
+Chemins (les variables shell ne survivent pas d'un appel à l'autre : les réécrire en clair à chaque appel) :
+- client : `${CLAUDE_PLUGIN_ROOT}/client`
+- état local (environnement Python, clé, transcriptions) : `$LOCALAPPDATA/reunion`
+- Python : `$LOCALAPPDATA/reunion/.venv/Scripts/python.exe`
+
+## 0. Première fois (ou si quelque chose manque)
+
+1. **Environnement Python.** S'il n'existe pas `$LOCALAPPDATA/reunion/.venv/Scripts/python.exe` : vérifier `python --version` (3.10 ou plus ; sinon dire d'installer Python 3.11 depuis python.org en cochant « Add to PATH », puis s'arrêter). Annoncer en une ligne ce qui est installé (soundcard, numpy, websockets : quelques dizaines de Mo, aucun modèle), puis :
+   `python -m venv "$LOCALAPPDATA/reunion/.venv"` et `"$LOCALAPPDATA/reunion/.venv/Scripts/python.exe" -m pip install -q -r "${CLAUDE_PLUGIN_ROOT}/client/requirements.txt"`.
+2. **Clé API Vocametrix.** Lancer `"$LOCALAPPDATA/reunion/.venv/Scripts/python.exe" "${CLAUDE_PLUGIN_ROOT}/client/client.py" --out x --verifier-cle`. Si la sortie est `CLE_ABSENTE`, afficher ceci et s'arrêter :
+   1. Va sur https://www.vocametrix.com/profile, bloc « Your API Key », bouton « Copy ».
+   2. Ouvre PowerShell (pas ici : la clé ne doit pas passer dans la conversation) et colle :
+      `New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\reunion" | Out-Null; Read-Host "Clé API Vocametrix" -AsSecureString | ConvertFrom-SecureString | Set-Content "$env:LOCALAPPDATA\reunion\cle.txt"`
+   3. Colle ta clé quand elle est demandée, puis relance `/reunion:meeting`.
+   Ne jamais demander la clé dans la conversation, ne jamais l'afficher ni la lire autrement que par ce script.
+3. **Index du dossier.** S'il n'existe pas `INDEX.md` dans le dossier courant, proposer de le créer (une fois) et attendre l'accord. Avec l'accord : agent `Explore` (modèle sonnet) qui parcourt le dossier et écrit `INDEX.md` : un paragraphe par sous-dossier (sujet, clients ou projets, types de documents, où sont les chiffres clés), les fichiers les plus utiles avec leur chemin, la date de l'index. Pas de contenu confidentiel recopié, seulement où le trouver. Sans accord : continuer sans index.
+   `/reunion:meeting index` refait l'index.
+
+## 1. Démarrer (`/reunion:meeting [langue] [casque]`)
+
+1. Arguments : langue `fr` par défaut (`en`, `de`, `fr-CH`…) ; `casque` → `--casque` (sans casque, le micro est coupé quand les autres parlent, contre l'écho).
+2. Lire `INDEX.md` s'il existe. Si des fichiers du dossier sont plus récents que la date de l'index, le dire en une ligne (« index du JJ.MM, 4 fichiers plus récents ») sans le refaire.
+3. Transcription : `T="$LOCALAPPDATA/reunion/live/$(date +%Y%m%d-%H%M).txt"`, `mkdir -p` du dossier, afficher le chemin développé. Lancer avec Bash `run_in_background: true` :
+   `"$LOCALAPPDATA/reunion/.venv/Scripts/python.exe" -u "${CLAUDE_PLUGIN_ROOT}/client/client.py" --out "$T" --language <langue> [--casque] > "$T.log" 2>&1`
+   puis attendre (au plus 40 s) `PRET`, `ECHEC` ou `Traceback` dans `$T.log`. `ECHEC` : montrer les lignes `### ERREUR` de `$T` et s'arrêter (clé refusée ou crédits épuisés → lien https://www.vocametrix.com/profile). `Traceback` : montrer l'erreur et s'arrêter.
+4. Lancer le suivi avec Monitor : `"$LOCALAPPDATA/reunion/.venv/Scripts/python.exe" -u "${CLAUDE_PLUGIN_ROOT}/client/watch.py" "$T" --every 60 --min-gap 30 --keywords <prénom de l'utilisateur en minuscules, avec et sans accent>`, `timeout_ms: 1800000`, description « transcription de la réunion, par minute ». À chaque expiration, le réarmer (même commande : `$T.offset` garde la position, rien n'est perdu ni répété). Le prénom vient de `git config user.name` ou, à défaut, est demandé une fois.
+5. Dire en quatre lignes : les deux sources de la ligne `PRET` (vérifier que ce sont celles de Teams/Zoom), « Annonce aux participants que la réunion est transcrite (obligatoire en Suisse, art. 179bis CP). », « Tape `/fast` pour des réponses plus rapides pendant l'appel. » et, en gras, « **Pour finir : `/reunion:meeting fin`** ».
+
+## 2. Pendant la réunion
+
+**Très court** : l'utilisateur lit pendant qu'il parle. Au plus 3 lignes par lot, 12 mots par ligne, aucune phrase d'introduction, aucun tableau. Une ligne = un symbole, puis le contenu :
+- `❓` question posée à l'utilisateur → la réponse à dire, dans la langue de la réunion, chiffre + source courte (`marge 2025 : 18 % (budget.xlsx)`) ;
+- `🔮` question probable dans la minute → réponse prête ;
+- `✅` décidé ou demandé (qui) ; `📌` action (qui fait quoi) ;
+- `⚠️` à ne pas dire (chiffre confidentiel, promesse intenable, nom mal transcrit corrigé).
+Rien de nouveau → écrire seulement `·`. Une ligne `### ERREUR` ou `### ALERTE` dans un lot : la répéter telle quelle en une ligne.
+
+**Chercher dans le dossier dès qu'un sujet est évoqué** (client, projet, chiffre, document) : d'abord `INDEX.md` pour savoir où chercher, puis Grep/Read ciblés. Recherche large (plus de 3 fichiers) → agent `Explore` (sonnet) en arrière-plan, réponse au lot suivant. Ne jamais citer un chiffre qui n'a pas été lu dans un fichier.
+
+**Questions à poser.** Si la conversation contient des questions préparées, les numéroter Q1…Qn et les afficher une fois, un mot-clé chacune. Une question est réglée dès que le sujet est traité (`☑ Q3`). L'utilisateur tape `s3` pour en abandonner une. Rappeler les restantes sur une ligne `❔ Q2 · Q5` seulement à un temps mort ou à un signal de fin (« autre chose ? », « pour conclure »), au plus deux fois par question.
+
+**Actions.** Si une action à faire ressort de la discussion et qu'elle se fait dans le dossier (mettre à jour un document, préparer un brouillon) : `👉 A1 Je fais : <action> ? (o/n)`, numérotée A1, A2… L'utilisateur répond `1o` ou `1n`. Ne rien faire avant ce oui. Ne rien envoyer à personne.
+
+**Compactage.** Environ 30 min après le démarrage, sur un lot `·`, écrire une fois `💡 /compact conseillé (30 min)`. Le résumé doit garder les Q restantes, les A et leur état, les noms corrigés, les chiffres cités et leur source.
+
+## 3. Terminer (`/reunion:meeting fin`, « fin de réunion », « stop »)
+
+1. TaskStop du Monitor, puis arrêter le client :
+   `powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | ? { $_.CommandLine -like '*reunion*client.py*' -or $_.CommandLine -like '*reunion*watch.py*' } | % { Stop-Process -Id $_.ProcessId -Force }"`, TaskStop de la tâche du client. Vérifier qu'aucun de ces processus ne reste. Ne jamais tuer les `python.exe` par leur seul nom.
+2. Lire la transcription complète `$T`.
+3. Écrire `meetings/AAAA-MM-JJ-HHMM-<sujet-court>.md` dans le dossier courant, en français :
+   `# Réunion du JJ.MM.AAAA — <sujet>` puis **Résumé** (3–5 lignes), **Décisions**, **Actions** (tableau Qui | Quoi | Échéance), **Questions ouvertes**, **À vérifier** (écarts entre la discussion et les documents du dossier), **Questions non posées**. Aucune longue citation, rien d'inventé : un point incertain porte « (à confirmer) ». Reprendre les corrections de noms faites pendant la réunion.
+4. Supprimer `$T`, `$T.offset`, `$T.log` et vérifier qu'ils n'existent plus. La transcription n'est jamais conservée.
+5. Afficher le chemin du compte rendu et son contenu. Ne rien envoyer ni commiter sans demande.

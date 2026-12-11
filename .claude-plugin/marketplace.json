@@ -1,0 +1,11 @@
+{
+  "name": "meeting-copilot-sans-gpu",
+  "owner": { "name": "Vocametrix" },
+  "plugins": [
+    {
+      "name": "reunion",
+      "source": "./",
+      "description": "Mode réunion pour PC sans carte graphique : transcription en direct par l'API Vocametrix, Claude commente pendant l'appel et écrit le compte rendu."
+    }
+  ]
+}
