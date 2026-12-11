@@ -6,21 +6,22 @@ La transcription est faite par l'API Vocametrix : ton micro est noté « Moi »,
 
 ## Installation (une fois)
 
-1. Installe [Git pour Windows](https://git-scm.com/download/win) et [Python 3.11](https://www.python.org/downloads/) (coche « Add python.exe to PATH »).
-2. Installe [Claude Code](https://claude.com/claude-code), puis lance-le depuis ton dossier de travail principal.
-3. Dans Claude Code, tape :
+1. Installe [Git pour Windows](https://git-scm.com/download/win) : lance l'installateur et clique « Next » à chaque écran, puis « Install » (les réglages par défaut conviennent, aucun compte n'est demandé). Claude Code en a besoin pour suivre la réunion en direct ; tu n'auras jamais à t'en servir.
+2. Installe [Python](https://www.python.org/downloads/) (3.10 ou plus récent) en cochant « Add python.exe to PATH » au premier écran.
+3. Installe [Claude Code](https://claude.com/claude-code) (s'il était déjà ouvert, ferme-le et rouvre-le après Git), puis lance-le depuis ton dossier de travail principal.
+4. Dans Claude Code, tape :
    ```
    /plugin marketplace add Vocametrix/meeting-copilot-sans-gpu
    /plugin install reunion@meeting-copilot-sans-gpu
    ```
-4. Enregistre ta clé API Vocametrix, sans la coller dans Claude :
+5. Enregistre ta clé API Vocametrix, sans la coller dans Claude :
    1. Va sur https://www.vocametrix.com/profile, bloc « Your API Key », bouton « Copy ».
    2. Ouvre PowerShell et colle :
       ```powershell
       New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\reunion" | Out-Null; Read-Host "Clé API Vocametrix" -AsSecureString | ConvertFrom-SecureString | Set-Content "$env:LOCALAPPDATA\reunion\cle.txt"
       ```
    3. Colle ta clé quand elle est demandée. Elle est chiffrée par Windows pour ton seul compte.
-5. Tape `/reunion:meeting index` : Claude parcourt ton dossier une fois et écrit `INDEX.md` (où se trouve quoi). Il s'en sert pendant les réunions pour chercher vite.
+6. Tape `/reunion:meeting index` : Claude parcourt ton dossier une fois et écrit `INDEX.md` (où se trouve quoi). Il s'en sert pendant les réunions pour chercher vite.
 
 ## À chaque réunion
 
