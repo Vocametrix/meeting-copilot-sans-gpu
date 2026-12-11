@@ -1,47 +1,53 @@
 # Réunion en direct avec Claude Code (PC sans carte graphique)
 
-Pendant une réunion Teams ou Zoom, Claude lit la transcription toutes les minutes et t'affiche dans le terminal les questions qu'on te pose avec une réponse tirée de tes documents, les décisions et les actions. À la fin, il écrit le compte rendu dans le dossier `meetings/`.
+Pendant une réunion Teams ou Zoom, Claude lit la transcription toutes les minutes. Il affiche dans le terminal les questions qui vous sont posées, avec une réponse tirée de vos documents, ainsi que les décisions et les actions. À la fin, il écrit le compte rendu dans le dossier `meetings/`.
 
-La transcription est faite par l'API Vocametrix : ton micro est noté « Moi », le son du PC « Autres ». Aucun son n'est enregistré sur ton disque, et la transcription est effacée après le compte rendu.
+La transcription est faite en direct par l'API [Vocametrix](https://www.vocametrix.com) : votre micro est noté « Moi » et le son du PC « Autres ». Aucun son n'est enregistré sur le disque, et la transcription est effacée après le compte rendu. Votre PC n'a donc besoin d'aucune carte graphique.
+
+## Prérequis
+
+- Windows 10 ou 11.
+- [Claude Code](https://claude.com/claude-code), avec un abonnement Claude ou un compte API.
+- Un compte [Vocametrix](https://www.vocametrix.com/registration) avec des minutes d'audio (packs API sur https://www.vocametrix.com/pricing).
 
 ## Installation (une fois)
 
-1. Installe [Git pour Windows](https://git-scm.com/download/win) : lance l'installateur et clique « Next » à chaque écran, puis « Install » (les réglages par défaut conviennent, aucun compte n'est demandé). Claude Code en a besoin pour suivre la réunion en direct ; tu n'auras jamais à t'en servir.
-2. Installe [Python](https://www.python.org/downloads/) (3.10 ou plus récent) en cochant « Add python.exe to PATH » au premier écran.
-3. Installe [Claude Code](https://claude.com/claude-code) (s'il était déjà ouvert, ferme-le et rouvre-le après Git), puis lance-le depuis le dossier de travail de ta prochaine réunion (voir « À chaque réunion »).
-4. Dans Claude Code, tape :
+1. Installez [Git pour Windows](https://git-scm.com/download/win) : lancez l'installateur, cliquez « Next » à chaque écran, puis « Install ». Les réglages par défaut conviennent, et aucun compte n'est demandé. Claude Code en a besoin pour suivre la réunion en direct ; vous n'aurez jamais à vous en servir.
+2. Installez [Python](https://www.python.org/downloads/) (3.10 ou plus récent) en cochant « Add python.exe to PATH » au premier écran.
+3. Installez Claude Code. S'il était déjà ouvert, fermez-le et rouvrez-le après avoir installé Git.
+4. Dans Claude Code, tapez :
    ```
    /plugin marketplace add Vocametrix/meeting-copilot-sans-gpu
    /plugin install reunion@meeting-copilot-sans-gpu
    ```
-5. Enregistre ta clé API Vocametrix, sans la coller dans Claude :
-   1. Va sur https://www.vocametrix.com/profile, bloc « Your API Key », bouton « Copy ».
-   2. Ouvre PowerShell et colle :
+5. Enregistrez votre clé API Vocametrix, sans la coller dans Claude :
+   1. Sur https://www.vocametrix.com/profile, bloc « Your API Key », cliquez « Copy ».
+   2. Ouvrez PowerShell et collez :
       ```powershell
       New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\reunion" | Out-Null; Read-Host "Clé API Vocametrix" -AsSecureString | ConvertFrom-SecureString | Set-Content "$env:LOCALAPPDATA\reunion\cle.txt"
       ```
-   3. Colle ta clé quand elle est demandée. Elle est chiffrée par Windows pour ton seul compte.
-6. Tape `/reunion:meeting index` : Claude parcourt le dossier une fois et écrit `INDEX.md` (où se trouve quoi). Il s'en sert pendant les réunions pour chercher vite.
+   3. Collez votre clé quand elle est demandée. Elle est chiffrée par Windows pour votre seul compte utilisateur.
 
 ## À chaque réunion
 
-1. Lance Claude Code depuis le dossier de travail de la réunion, c'est-à-dire le dossier qui contient les documents utiles (ordre du jour, notes, chiffres, échanges). C'est la seule source où Claude cherche les réponses pendant l'appel, et c'est là qu'il écrit le compte rendu. Pour l'ouvrir : dans l'Explorateur, va dans ce dossier, clic droit dans un espace vide, « Ouvrir dans le Terminal », puis tape `claude`. La première fois dans un dossier, fais `/reunion:meeting index` (étape 6 de l'installation).
-2. Juste avant l'appel, tape `/reunion:meeting` (ou `/reunion:meeting en` pour une réunion en anglais, `/reunion:meeting casque` si tu portes un casque).
-3. Vérifie les deux sources affichées (ton micro et la sortie son de Teams), puis annonce aux participants que la réunion est transcrite.
-4. Pendant l'appel, lis les lignes courtes :
-   - `❓` question qu'on te pose, avec la réponse ;
+1. Lancez Claude Code depuis le dossier de travail de la réunion, c'est-à-dire le dossier qui contient les documents utiles (ordre du jour, notes, chiffres, échanges). Claude ne cherche les réponses que dans ce dossier pendant l'appel, et c'est là qu'il écrit le compte rendu. Pour l'ouvrir, allez dans ce dossier avec l'Explorateur, faites un clic droit dans un espace vide, choisissez « Ouvrir dans le Terminal », puis tapez `claude`.
+2. La première fois dans un dossier, tapez `/reunion:meeting index`. Claude parcourt le dossier une fois et écrit `INDEX.md` (où se trouve quoi). Il s'en sert ensuite pour chercher vite pendant les réunions.
+3. Juste avant l'appel, tapez `/reunion:meeting`. Pour une réunion en anglais, tapez `/reunion:meeting en`. Si vous portez un casque, ajoutez `casque`.
+4. Vérifiez les deux sources affichées (votre micro et la sortie son de Teams ou Zoom). Annoncez ensuite aux participants que la réunion est transcrite : leur accord est exigé par la loi dans de nombreux pays, en Suisse par l'art. 179bis du Code pénal.
+5. Pendant l'appel, lisez les lignes courtes :
+   - `❓` question qui vous est posée, avec la réponse ;
    - `🔮` question probable ;
    - `✅` décision ;
    - `📌` action ;
    - `⚠️` à ne pas dire.
 
-   Si Claude propose `👉 A1 Je fais : … ? (o/n)`, réponds `1o` ou `1n`.
-5. À la fin : `/reunion:meeting fin`. Le compte rendu est écrit dans `meetings/`.
+   Si Claude propose `👉 A1 Je fais : … ? (o/n)`, répondez `1o` ou `1n`.
+6. À la fin, tapez `/reunion:meeting fin`. Le compte rendu est écrit dans `meetings/`.
 
 ## Bon à savoir
 
-- Le compteur tourne seulement quand quelqu'un parle, mais ton micro et le son du PC comptent chacun. Ton solde est visible sur https://www.vocametrix.com/profile.
-- Sans casque, ton micro est coupé quand les autres parlent, pour éviter l'écho. Tu n'es donc pas transcrit si tu leur coupes la parole.
-- Le texte de la réunion passe chez Vocametrix (Azure, Europe du Nord) puis chez Claude.
-- Mise à jour de l'outil : `/plugin marketplace update meeting-copilot-sans-gpu`, puis `/plugin update reunion@meeting-copilot-sans-gpu`.
-- Un problème : envoie à Patrick la ligne `### ERREUR` affichée par Claude.
+- Le compteur ne tourne que lorsque quelqu'un parle, mais votre micro et le son du PC sont décomptés chacun. Votre solde est visible sur https://www.vocametrix.com/profile.
+- Sans casque, votre micro est coupé quand les autres parlent, pour éviter l'écho. Vous n'êtes donc pas transcrit si vous coupez la parole.
+- Le texte de la réunion passe par Vocametrix (Azure, Europe du Nord), puis par Claude.
+- Pour mettre l'outil à jour, tapez `/plugin marketplace update meeting-copilot-sans-gpu`, puis `/plugin update reunion@meeting-copilot-sans-gpu`.
+- En cas de problème, envoyez la ligne `### ERREUR` affichée par Claude à info@vocametrix.com, ou ouvrez une issue sur ce dépôt.
