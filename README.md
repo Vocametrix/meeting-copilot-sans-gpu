@@ -21,12 +21,13 @@ La transcription est faite en direct par l'API [Vocametrix](https://www.vocametr
    /plugin install reunion@meeting-copilot-sans-gpu
    ```
 5. Enregistrez votre clé API Vocametrix, sans la coller dans Claude :
-   1. Sur https://www.vocametrix.com/profile, bloc « Your API Key », cliquez « Copy ».
-   2. Ouvrez PowerShell et collez :
+   1. Ouvrez PowerShell, copiez cette commande, collez-la et appuyez sur Entrée :
       ```powershell
       New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\reunion" | Out-Null; Read-Host "Clé API Vocametrix" -AsSecureString | ConvertFrom-SecureString | Set-Content "$env:LOCALAPPDATA\reunion\cle.txt"
       ```
-   3. Collez votre clé quand elle est demandée. Elle est chiffrée par Windows pour votre seul compte utilisateur.
+      PowerShell affiche « Clé API Vocametrix: » et attend.
+   2. Sur https://www.vocametrix.com/profile, bloc « Your API Key », cliquez « Copy ».
+   3. Revenez dans PowerShell, collez la clé (clic droit ou Ctrl+V ; rien ne s'affiche, c'est normal) et appuyez sur Entrée. Elle est chiffrée par Windows pour votre seul compte utilisateur.
 
 ## À chaque réunion
 

@@ -20,10 +20,10 @@ Chemins (les variables shell ne survivent pas d'un appel à l'autre : les rééc
 1. **Environnement Python.** S'il n'existe pas `$LOCALAPPDATA/reunion/.venv/Scripts/python.exe` : vérifier `python --version` (3.10 ou plus ; sinon dire d'installer Python 3.11 depuis python.org en cochant « Add to PATH », puis s'arrêter). Annoncer en une ligne ce qui est installé (soundcard, numpy, websockets : quelques dizaines de Mo, aucun modèle), puis :
    `python -m venv "$LOCALAPPDATA/reunion/.venv"` et `"$LOCALAPPDATA/reunion/.venv/Scripts/python.exe" -m pip install -q -r "${CLAUDE_PLUGIN_ROOT}/client/requirements.txt"`.
 2. **Clé API Vocametrix.** Lancer `"$LOCALAPPDATA/reunion/.venv/Scripts/python.exe" "${CLAUDE_PLUGIN_ROOT}/client/client.py" --out x --verifier-cle`. Si la sortie est `CLE_ABSENTE`, afficher ceci et s'arrêter :
-   1. Va sur https://www.vocametrix.com/profile, bloc « Your API Key », bouton « Copy ».
-   2. Ouvre PowerShell (pas ici : la clé ne doit pas passer dans la conversation) et colle :
+   1. Ouvre PowerShell (pas ici : la clé ne doit pas passer dans la conversation), colle cette commande et appuie sur Entrée ; PowerShell attend la clé :
       `New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\reunion" | Out-Null; Read-Host "Clé API Vocametrix" -AsSecureString | ConvertFrom-SecureString | Set-Content "$env:LOCALAPPDATA\reunion\cle.txt"`
-   3. Colle ta clé quand elle est demandée, puis relance `/reunion:meeting`.
+   2. Va sur https://www.vocametrix.com/profile, bloc « Your API Key », bouton « Copy ».
+   3. Reviens dans PowerShell, colle la clé (rien ne s'affiche, c'est normal), Entrée, puis relance `/reunion:meeting`.
    Ne jamais demander la clé dans la conversation, ne jamais l'afficher ni la lire autrement que par ce script.
 3. **Index du dossier.** S'il n'existe pas `INDEX.md` dans le dossier courant, proposer de le créer (une fois) et attendre l'accord. Avec l'accord : agent `Explore` (modèle sonnet) qui parcourt le dossier et écrit `INDEX.md` : un paragraphe par sous-dossier (sujet, clients ou projets, types de documents, où sont les chiffres clés), les fichiers les plus utiles avec leur chemin, la date de l'index. Pas de contenu confidentiel recopié, seulement où le trouver. Sans accord : continuer sans index.
    `/reunion:meeting index` refait l'index.
