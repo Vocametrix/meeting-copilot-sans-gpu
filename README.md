@@ -4,6 +4,16 @@ Pendant une réunion Teams ou Zoom, Claude lit la transcription toutes les minut
 
 La transcription est faite en direct par l'API [Vocametrix](https://www.vocametrix.com) : votre micro est noté « Moi » et le son du PC « Autres ». Aucun son n'est enregistré sur le disque, et la transcription est effacée après le compte rendu. Votre PC n'a donc besoin d'aucune carte graphique.
 
+## Ce que l'outil fait pendant l'appel
+
+Claude travaille sur le dossier de votre ordinateur depuis lequel vous l'avez lancé, pendant que la réunion a lieu :
+- quand on vous pose une question, il cherche la réponse dans vos documents (un chiffre, une date, une décision passée) et vous l'affiche avec le nom du fichier ;
+- il prépare la réponse à la question qu'on risque de vous poser ensuite ;
+- quand la discussion fait ressortir une tâche, comme mettre un document à jour ou préparer un brouillon, il propose de la faire, puis la fait dans le dossier dès que vous répondez oui ;
+- il signale ce qu'il vaut mieux ne pas dire, par exemple un chiffre confidentiel ou une promesse difficile à tenir.
+
+En fin de réunion, le compte rendu liste aussi les écarts entre ce qui a été dit et ce que contiennent vos documents.
+
 ## Prérequis
 
 - Windows 10 ou 11.
