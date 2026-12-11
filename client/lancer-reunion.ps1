@@ -46,5 +46,9 @@ if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
     [System.Windows.Forms.MessageBox]::Show("Claude Code est introuvable. Installez-le, puis réessayez.", "Réunion avec Claude") | Out-Null
     exit 1
 }
+# Latest plugin before every meeting; offline or on failure, the installed version is used.
+Write-Host "Mise à jour du plugin réunion..."
+claude plugin marketplace update meeting-copilot-sans-gpu
+claude plugin update reunion@meeting-copilot-sans-gpu
 Set-Location -LiteralPath $Dossier
 claude "$commande"
