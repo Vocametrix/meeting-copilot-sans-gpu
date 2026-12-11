@@ -36,7 +36,7 @@ En fin de réunion, le compte rendu liste aussi les écarts entre ce qui a été
 
 1. Lancez Claude Code depuis le dossier de travail de la réunion, c'est-à-dire le dossier qui contient les documents utiles (ordre du jour, notes, chiffres, échanges). Claude ne cherche les réponses que dans ce dossier pendant l'appel, et c'est là qu'il écrit le compte rendu. Pour l'ouvrir, allez dans ce dossier avec l'Explorateur, faites un clic droit dans un espace vide, choisissez « Ouvrir dans le Terminal », puis tapez `claude`.
 2. La première fois dans un dossier, tapez `/reunion:meeting index`. Claude parcourt le dossier une fois et écrit `INDEX.md` (où se trouve quoi). Il s'en sert ensuite pour chercher vite pendant les réunions.
-3. Juste avant l'appel, tapez `/reunion:meeting`. Pour une réunion en anglais, tapez `/reunion:meeting en`. Si vous portez un casque, ajoutez `casque`. Si Teams ou Zoom utilise un autre micro que celui de Windows (par exemple une Meeting Owl), ajoutez `micro` suivi d'une partie de son nom : `/reunion:meeting micro owl`.
+3. Juste avant l'appel, tapez `/reunion:meeting`. Vous pouvez préciser le sujet à la fin : `/reunion:meeting sujet revue du budget`. Pour une réunion en anglais, tapez `/reunion:meeting en`. Si vous portez un casque, ajoutez `casque`. Si Teams ou Zoom utilise un autre micro que celui de Windows (par exemple une Meeting Owl), ajoutez `micro` suivi d'une partie de son nom : `/reunion:meeting micro owl`.
 4. Vérifiez les deux sources affichées (votre micro et la sortie son de Teams ou Zoom). Annoncez ensuite aux participants que la réunion est transcrite : leur accord est exigé par la loi dans de nombreux pays, en Suisse par l'art. 179bis du Code pénal.
 5. Pendant l'appel, lisez les lignes courtes :
    - `❓` question qui vous est posée, avec la réponse ;
@@ -47,6 +47,10 @@ En fin de réunion, le compte rendu liste aussi les écarts entre ce qui a été
 
    Si Claude propose `👉 A1 Je fais : … ? (o/n)`, répondez `1o` ou `1n`.
 6. À la fin, tapez `/reunion:meeting fin`. Le compte rendu est écrit dans `meetings/`.
+
+## Lancer d'un double-clic
+
+Dans Claude Code ouvert depuis le dossier de la réunion, tapez une fois `/reunion:meeting raccourci`. Claude dépose `Reunion.bat` dans ce dossier. Ensuite, double-cliquez sur `Reunion.bat` : une fenêtre demande la langue et, si vous le souhaitez, le sujet de la réunion, puis Claude Code démarre dans ce dossier et lance la transcription.
 
 ## Bon à savoir
 

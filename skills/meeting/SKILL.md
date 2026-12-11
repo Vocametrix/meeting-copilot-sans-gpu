@@ -1,7 +1,7 @@
 ---
 name: meeting
-description: Mode réunion pour un PC sans carte graphique. Transcrit la réunion en direct par l'API Vocametrix (micro = « Moi », son du PC = « Autres »), lit la transcription toutes les minutes et commente dans le terminal (questions posées, décisions, actions, réponses tirées du dossier de travail). À la fin, écrit le compte rendu dans meetings/ et efface la transcription. Arguments : langue (fr par défaut, en, de…), « casque », « fin » pour terminer, « index » pour refaire l'index du dossier.
-argument-hint: "[langue] [casque] [micro <nom>] | fin | index | cle"
+description: Mode réunion pour un PC sans carte graphique. Transcrit la réunion en direct par l'API Vocametrix (micro = « Moi », son du PC = « Autres »), lit la transcription toutes les minutes et commente dans le terminal (questions posées, décisions, actions, réponses tirées du dossier de travail). À la fin, écrit le compte rendu dans meetings/ et efface la transcription. Arguments : langue (fr par défaut, en, de…), « casque », « sujet <texte> » (en dernier), « fin » pour terminer, « index » pour refaire l'index du dossier, « raccourci » pour déposer Reunion.bat dans le dossier.
+argument-hint: "[langue] [casque] [micro <nom>] [sujet <texte>] | fin | index | cle | raccourci"
 ---
 
 # Mode réunion (sans carte graphique)
@@ -25,10 +25,11 @@ Chemins (les variables shell ne survivent pas d'un appel à l'autre : les rééc
    Si l'utilisateur colle quand même sa clé dans la conversation : ne pas la réutiliser, lui dire de passer par la fenêtre. Ne jamais demander, afficher ni lire la clé autrement que par ces scripts.
 3. **Index du dossier.** S'il n'existe pas `INDEX.md` dans le dossier courant, proposer de le créer (une fois) et attendre l'accord. Avec l'accord : agent `Explore` (modèle sonnet) qui parcourt le dossier et écrit `INDEX.md` : un paragraphe par sous-dossier (sujet, clients ou projets, types de documents, où sont les chiffres clés), les fichiers les plus utiles avec leur chemin, la date de l'index. Pas de contenu confidentiel recopié, seulement où le trouver. Sans accord : continuer sans index.
    `/reunion:meeting index` refait l'index.
+4. **Lanceur.** Copier `${CLAUDE_PLUGIN_ROOT}/client/lancer-reunion.ps1` dans `$LOCALAPPDATA/reunion/` (à chaque démarrage, pour qu'il suive les mises à jour du plugin). Avec l'argument `raccourci` : copier aussi `${CLAUDE_PLUGIN_ROOT}/client/Reunion.bat` dans le dossier courant, dire « Double-cliquez sur Reunion.bat pour lancer une réunion depuis ce dossier : une fenêtre demande la langue et le sujet. », puis s'arrêter.
 
-## 1. Démarrer (`/reunion:meeting [langue] [casque]`)
+## 1. Démarrer (`/reunion:meeting [langue] [casque] [micro <nom>] [sujet <texte>]`)
 
-1. Arguments : langue `fr` par défaut (`en`, `de`, `fr-CH`…) ; `casque` → `--casque` (sans casque, le micro est coupé quand les autres parlent, contre l'écho) ; `micro <nom>` → `--micro "<nom>"` (une partie du nom suffit, majuscules indifférentes ; sans cet argument, micro par défaut de Windows).
+1. Arguments : langue `fr` par défaut (`en`, `de`, `fr-CH`…) ; `casque` → `--casque` (sans casque, le micro est coupé quand les autres parlent, contre l'écho) ; `micro <nom>` → `--micro "<nom>"` (une partie du nom suffit, majuscules indifférentes ; sans cet argument, micro par défaut de Windows) ; `sujet <texte>` : tout ce qui suit le mot `sujet`, facultatif. Le sujet oriente les recherches dans le dossier dès le démarrage et donne le titre et le nom du compte rendu.
 2. Lire `INDEX.md` s'il existe. Si des fichiers du dossier sont plus récents que la date de l'index, le dire en une ligne (« index du JJ.MM, 4 fichiers plus récents ») sans le refaire.
 3. Transcription : `T="$LOCALAPPDATA/reunion/live/$(date +%Y%m%d-%H%M).txt"`, `mkdir -p` du dossier, afficher le chemin développé. Lancer avec Bash `run_in_background: true` :
    `"$LOCALAPPDATA/reunion/.venv/Scripts/python.exe" -u "${CLAUDE_PLUGIN_ROOT}/client/client.py" --out "$T" --language <langue> [--casque] [--micro "<nom>"] > "$T.log" 2>&1`
@@ -58,7 +59,7 @@ Rien de nouveau → écrire seulement `·`. Une ligne `### ERREUR` ou `### ALERT
 1. TaskStop du Monitor, puis arrêter le client :
    `powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | ? { $_.CommandLine -like '*reunion*client.py*' -or $_.CommandLine -like '*reunion*watch.py*' } | % { Stop-Process -Id $_.ProcessId -Force }"`, TaskStop de la tâche du client. Vérifier qu'aucun de ces processus ne reste. Ne jamais tuer les `python.exe` par leur seul nom.
 2. Lire la transcription complète `$T`.
-3. Écrire `meetings/AAAA-MM-JJ-HHMM-<sujet-court>.md` dans le dossier courant, en français :
+3. Écrire `meetings/AAAA-MM-JJ-HHMM-<sujet-court>.md` (sujet donné au démarrage, sinon tiré de la discussion) dans le dossier courant, en français :
    `# Réunion du JJ.MM.AAAA — <sujet>` puis **Résumé** (3–5 lignes), **Décisions**, **Actions** (tableau Qui | Quoi | Échéance), **Questions ouvertes**, **À vérifier** (écarts entre la discussion et les documents du dossier), **Questions non posées**. Aucune longue citation, rien d'inventé : un point incertain porte « (à confirmer) ». Reprendre les corrections de noms faites pendant la réunion.
 4. Supprimer `$T`, `$T.offset`, `$T.log` et vérifier qu'ils n'existent plus. La transcription n'est jamais conservée.
 5. Afficher le chemin du compte rendu et son contenu. Ne rien envoyer ni commiter sans demande.
