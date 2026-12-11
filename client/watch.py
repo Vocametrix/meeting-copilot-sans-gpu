@@ -28,7 +28,7 @@ CREDITS = re.compile(r"sous-?titr|amara\.org|abonne", re.I)
 LINE = re.compile(r"^\[[\d:]+\] [^:]+: ?(.*)$")
 
 
-def has_content(batch: str, min_words=6, keywords=("patrick",)) -> bool:
+def has_content(batch: str, min_words=6, keywords=()) -> bool:
     """True when the lines hold a question, an error, a keyword or at least `min_words` words that are not filler."""
     if "### ERREUR" in batch:
         return True
@@ -44,13 +44,13 @@ def has_content(batch: str, min_words=6, keywords=("patrick",)) -> bool:
     return words >= min_words
 
 
-def urgent(batch: str, keywords=("patrick",)) -> bool:
+def urgent(batch: str, keywords=()) -> bool:
     """True when the last line of the others holds a question or a keyword: the answer is wanted now."""
     others = [l for l in batch.splitlines() if "] Autres: " in l]
     return bool(others) and ("?" in others[-1] or any(k in others[-1].lower() for k in keywords))
 
 
-def batches(transcript: Path, every=30.0, min_gap=2.0, min_words=6, keywords=("patrick",), urgent_gap=2.0):
+def batches(transcript: Path, every=30.0, min_gap=2.0, min_words=6, keywords=(), urgent_gap=2.0):
     """Yield the new complete lines of the transcript, one batch at a time."""
     offset_file = transcript.with_name(transcript.name + ".offset")
     offset = int(offset_file.read_text()) if offset_file.exists() else 0
@@ -84,7 +84,7 @@ if __name__ == "__main__":
     p.add_argument("--every", type=float, default=30, help="max wait for lines that are only 'Moi'")
     p.add_argument("--min-gap", type=float, default=30, help="min seconds between two batches (a question or a keyword goes out after 2 s)")
     p.add_argument("--min-words", type=int, default=6, help="words that are not filler needed to send a batch (a '?' or a keyword always sends)")
-    p.add_argument("--keywords", default="patrick", help="comma-separated words that always send the batch")
+    p.add_argument("--keywords", default="", help="comma-separated words that always send the batch (the user's first name)")
     args = p.parse_args()
     for batch in batches(args.transcript, args.every, args.min_gap, args.min_words, tuple(k.strip().lower() for k in args.keywords.split(",") if k.strip())):
         print(f"=== Réunion, nouvelles lignes à {datetime.now():%H:%M:%S} ===\n{batch}", flush=True)
