@@ -24,6 +24,7 @@ import queue
 import sys
 import threading
 import time
+import urllib.request
 import warnings
 from datetime import datetime
 from pathlib import Path
@@ -40,6 +41,7 @@ TAIL_S = 1.5                     # silence sent after speech so the service ends
 ECHO_MARGIN_S = 0.3
 SILENT_PC_ALERT = 8
 SERVER = "wss://platform.vocametrix.com/api/live-speech-to-text"
+CREDITS_URL = "https://platform.vocametrix.com/api/credits"
 KEY_FILE = Path(os.environ.get("LOCALAPPDATA", "")) / "reunion" / "cle.txt"
 LOCALES = {"fr": "fr-FR", "en": "en-US", "de": "de-DE", "it": "it-IT", "es": "es-ES"}
 # Close codes and statuses that retrying cannot fix.
@@ -171,13 +173,17 @@ def main():
     p.add_argument("--casque", action="store_true", help="headset: keep the mic open while others speak")
     p.add_argument("--serveur", default=SERVER, help=argparse.SUPPRESS)
     p.add_argument("--verifier-cle", action="store_true", help="only check that a key is saved, then exit")
+    p.add_argument("--solde", action="store_true", help="print the remaining credit in minutes of audio, then exit")
     p.add_argument("--micro", help="part of the name of the microphone for 'Moi' (default: Windows' default microphone)")
     p.add_argument("--lister-micros", action="store_true", help="print the microphone names, then exit")
+    p.add_argument("--haut-parleur", help="part of the name of the output Teams/Zoom plays on, for 'Autres' "
+                                          "(default: every output, summed)")
+    p.add_argument("--lister-haut-parleurs", action="store_true", help="print the output names, then exit")
     args = p.parse_args()
 
-    if args.lister_micros:
-        for m in sc.all_microphones():
-            print(m.name, flush=True)
+    if args.lister_micros or args.lister_haut_parleurs:
+        for d in sc.all_microphones() if args.lister_micros else sc.all_speakers():
+            print(d.name, flush=True)
         return
     mic = sc.default_microphone()
     if args.micro:
@@ -186,6 +192,14 @@ def main():
             print(f"MICRO_INCONNU {args.micro} — micros : {' | '.join(m.name for m in sc.all_microphones())}", flush=True)
             sys.exit(2)
         mic = found[0]
+    speakers = sc.all_speakers()
+    if args.haut_parleur:
+        speakers = [s for s in speakers if args.haut_parleur.lower() in s.name.lower()]
+        if not speakers:
+            print(f"HAUT_PARLEUR_INCONNU {args.haut_parleur} — sorties : "
+                  f"{' | '.join(s.name for s in sc.all_speakers())}", flush=True)
+            sys.exit(2)
+        speakers = speakers[:1]
 
     key = read_key()
     if not key:
@@ -194,11 +208,15 @@ def main():
     if args.verifier_cle:
         print(f"CLE_OK …{key[-4:]}", flush=True)
         return
+    if args.solde:  # 1 credit = 60 s of audio
+        with urllib.request.urlopen(urllib.request.Request(CREDITS_URL, headers={"X-API-Key": key}), timeout=10) as r:
+            print(f"SOLDE {json.load(r)['voca_credits']}", flush=True)
+        return
 
     locale = LOCALES.get(args.language, args.language)
     url = f"{args.serveur}?language={locale}"
-    # Every output, not only Windows' default one: Teams can play on another device than the default.
-    sources = [("Autres", [sc.get_microphone(s.name, include_loopback=True) for s in sc.all_speakers()]),
+    # Every output by default, not only Windows' default one: Teams can play on another device than the default.
+    sources = [("Autres", [sc.get_microphone(s.name, include_loopback=True) for s in speakers]),
                ("Moi", [mic])]
     ready = {}
     for source, devices in sources:

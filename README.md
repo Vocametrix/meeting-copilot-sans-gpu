@@ -35,8 +35,8 @@ En fin de réunion, le compte rendu liste aussi les écarts entre ce qui a été
 ## À chaque réunion
 
 1. Lancez Claude Code depuis le dossier de travail de la réunion, c'est-à-dire le dossier qui contient les documents utiles (ordre du jour, notes, chiffres, échanges). Claude ne cherche les réponses que dans ce dossier pendant l'appel, et c'est là qu'il écrit le compte rendu. Pour l'ouvrir, allez dans ce dossier avec l'Explorateur, faites un clic droit dans un espace vide, choisissez « Ouvrir dans le Terminal », puis tapez `claude`.
-2. La première fois dans un dossier, tapez `/reunion:meeting index`. Claude parcourt le dossier une fois et écrit `INDEX.md` (où se trouve quoi). Il s'en sert ensuite pour chercher vite pendant les réunions.
-3. Juste avant l'appel, tapez `/reunion:meeting`. Vous pouvez préciser le sujet à la fin : `/reunion:meeting sujet revue du budget`. Pour une réunion en anglais, tapez `/reunion:meeting en`. Si vous portez un casque, ajoutez `casque`. Si Teams ou Zoom utilise un autre micro que celui de Windows (par exemple une Meeting Owl), ajoutez `micro` suivi d'une partie de son nom : `/reunion:meeting micro owl`.
+2. Au démarrage, Claude crée `INDEX.md` (où se trouve quoi dans le dossier) s'il n'existe pas, ou le refait s'il a plus de 24 h. Il s'en sert pour chercher vite pendant la réunion. Pour le refaire à la demande, tapez `/reunion:meeting index`.
+3. Juste avant l'appel, tapez `/reunion:meeting`. Vous pouvez préciser le sujet à la fin : `/reunion:meeting sujet revue du budget`. Pour une réunion en anglais, tapez `/reunion:meeting en`. Si vous portez un casque, ajoutez `casque`. Si Teams ou Zoom utilise un autre micro que celui de Windows (par exemple une Meeting Owl), ajoutez `micro` suivi d'une partie de son nom : `/reunion:meeting micro owl`. De même, si Teams ou Zoom joue le son sur une sortie précise, ajoutez `hp` suivi d'une partie de son nom : `/reunion:meeting hp casque` (sans cela, toutes les sorties son sont écoutées).
 4. Vérifiez les deux sources affichées (votre micro et la sortie son de Teams ou Zoom). Annoncez ensuite aux participants que la réunion est transcrite : leur accord est exigé par la loi dans de nombreux pays, en Suisse par l'art. 179bis du Code pénal.
 5. Pendant l'appel, lisez les lignes courtes :
    - `❓` question qui vous est posée, avec la réponse ;
@@ -50,7 +50,7 @@ En fin de réunion, le compte rendu liste aussi les écarts entre ce qui a été
 
 ## Lancer d'un double-clic
 
-Placez [`Reunion.bat`](client/Reunion.bat) dans le dossier de la réunion (ou tapez `/reunion:meeting raccourci` dans Claude Code ouvert depuis ce dossier). Il suffit de Claude Code et de Python : au premier double-clic, il installe l'outil lui-même. Ensuite, double-cliquez sur `Reunion.bat` : une fenêtre demande la langue et, si vous le souhaitez, le sujet de la réunion, puis Claude Code met l'outil à jour, démarre dans ce dossier et lance la transcription.
+Placez [`Reunion.bat`](client/Reunion.bat) dans le dossier de la réunion (ou tapez `/reunion:meeting raccourci` dans Claude Code ouvert depuis ce dossier). Il suffit de Claude Code et de Python : au premier double-clic, il installe l'outil lui-même. Ensuite, double-cliquez sur `Reunion.bat` : une fenêtre demande la langue, le micro, le haut-parleur où vous entendez Teams ou Zoom, le sujet (facultatif) et le dossier de la réunion (celui de `Reunion.bat` par défaut). Elle affiche aussi la qualité de la connexion à Vocametrix et l'état de l'index. Claude Code met ensuite l'outil à jour, démarre dans ce dossier, crée l'index s'il manque ou le refait s'il a plus de 24 h, et lance la transcription.
 
 ## Bon à savoir
 
