@@ -1,7 +1,7 @@
 ---
 name: meeting
 description: Mode réunion pour un PC sans carte graphique. Transcrit la réunion en direct par l'API Vocametrix (micro = « Moi », son du PC = « Autres »), lit la transcription toutes les minutes et commente dans le terminal (questions posées, décisions, actions, réponses tirées du dossier de travail). À la fin, écrit le compte rendu dans meetings/ et efface la transcription. Arguments : langue (fr par défaut, en, de…), « casque », « fin » pour terminer, « index » pour refaire l'index du dossier.
-argument-hint: "[langue] [casque] | fin | index | cle"
+argument-hint: "[langue] [casque] [micro <nom>] | fin | index | cle"
 ---
 
 # Mode réunion (sans carte graphique)
@@ -28,13 +28,13 @@ Chemins (les variables shell ne survivent pas d'un appel à l'autre : les rééc
 
 ## 1. Démarrer (`/reunion:meeting [langue] [casque]`)
 
-1. Arguments : langue `fr` par défaut (`en`, `de`, `fr-CH`…) ; `casque` → `--casque` (sans casque, le micro est coupé quand les autres parlent, contre l'écho).
+1. Arguments : langue `fr` par défaut (`en`, `de`, `fr-CH`…) ; `casque` → `--casque` (sans casque, le micro est coupé quand les autres parlent, contre l'écho) ; `micro <nom>` → `--micro "<nom>"` (une partie du nom suffit, majuscules indifférentes ; sans cet argument, micro par défaut de Windows).
 2. Lire `INDEX.md` s'il existe. Si des fichiers du dossier sont plus récents que la date de l'index, le dire en une ligne (« index du JJ.MM, 4 fichiers plus récents ») sans le refaire.
 3. Transcription : `T="$LOCALAPPDATA/reunion/live/$(date +%Y%m%d-%H%M).txt"`, `mkdir -p` du dossier, afficher le chemin développé. Lancer avec Bash `run_in_background: true` :
-   `"$LOCALAPPDATA/reunion/.venv/Scripts/python.exe" -u "${CLAUDE_PLUGIN_ROOT}/client/client.py" --out "$T" --language <langue> [--casque] > "$T.log" 2>&1`
-   puis attendre (au plus 40 s) `PRET`, `ECHEC` ou `Traceback` dans `$T.log`. `ECHEC` : montrer les lignes `### ERREUR` de `$T` et s'arrêter (clé refusée ou crédits épuisés → lien https://www.vocametrix.com/profile). `Traceback` : montrer l'erreur et s'arrêter.
-4. Lancer le suivi avec Monitor : `"$LOCALAPPDATA/reunion/.venv/Scripts/python.exe" -u "${CLAUDE_PLUGIN_ROOT}/client/watch.py" "$T" --every 60 --min-gap 30 --keywords <prénom de l'utilisateur en minuscules, avec et sans accent>`, `timeout_ms: 1800000`, description « transcription de la réunion, par minute ». À chaque expiration, le réarmer (même commande : `$T.offset` garde la position, rien n'est perdu ni répété). Le prénom vient de `git config user.name` ou, à défaut, est demandé une fois.
-5. Dire en quatre lignes : les deux sources de la ligne `PRET` (vérifier que ce sont celles de Teams/Zoom), « Annonce aux participants que la réunion est transcrite (obligatoire en Suisse, art. 179bis CP). », « Tape `/fast` pour des réponses plus rapides pendant l'appel. » et, en gras, « **Pour finir : `/reunion:meeting fin`** ».
+   `"$LOCALAPPDATA/reunion/.venv/Scripts/python.exe" -u "${CLAUDE_PLUGIN_ROOT}/client/client.py" --out "$T" --language <langue> [--casque] [--micro "<nom>"] > "$T.log" 2>&1`
+   puis attendre (au plus 40 s) `PRET`, `ECHEC`, `MICRO_INCONNU` ou `Traceback` dans `$T.log`. `MICRO_INCONNU` : montrer la liste des micros de la ligne et demander lequel prendre. `ECHEC` : montrer les lignes `### ERREUR` de `$T` et s'arrêter (clé refusée ou crédits épuisés → lien https://www.vocametrix.com/profile). `Traceback` : montrer l'erreur et s'arrêter.
+4. Lancer le suivi avec Monitor : `"$LOCALAPPDATA/reunion/.venv/Scripts/python.exe" -u "${CLAUDE_PLUGIN_ROOT}/client/watch.py" "$T" --every 60 --min-gap 30 --keywords <prénom>`, où `<prénom>` est le prénom de l'utilisateur en minuscules, avec et sans accent, séparés par une virgule sans espace (ex. `--keywords cedric,cédric`), `timeout_ms: 1800000`, description « transcription de la réunion, par minute ». À chaque expiration, le réarmer (même commande : `$T.offset` garde la position, rien n'est perdu ni répété). Le prénom vient de `git config user.name` ou, à défaut, est demandé une fois.
+5. Dire en quatre lignes : les deux sources de la ligne `PRET` (vérifier que ce sont celles de Teams/Zoom ; si « Moi » n'est pas le micro choisi dans Teams/Zoom, proposer de relancer avec `micro <nom>` en citant les noms donnés par `"$LOCALAPPDATA/reunion/.venv/Scripts/python.exe" "${CLAUDE_PLUGIN_ROOT}/client/client.py" --out x --lister-micros`), « Annonce aux participants que la réunion est transcrite (obligatoire en Suisse, art. 179bis CP). », « Tape `/fast` pour des réponses plus rapides pendant l'appel. » et, en gras, « **Pour finir : `/reunion:meeting fin`** ».
 
 ## 2. Pendant la réunion
 

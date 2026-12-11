@@ -171,7 +171,21 @@ def main():
     p.add_argument("--casque", action="store_true", help="headset: keep the mic open while others speak")
     p.add_argument("--serveur", default=SERVER, help=argparse.SUPPRESS)
     p.add_argument("--verifier-cle", action="store_true", help="only check that a key is saved, then exit")
+    p.add_argument("--micro", help="part of the name of the microphone for 'Moi' (default: Windows' default microphone)")
+    p.add_argument("--lister-micros", action="store_true", help="print the microphone names, then exit")
     args = p.parse_args()
+
+    if args.lister_micros:
+        for m in sc.all_microphones():
+            print(m.name, flush=True)
+        return
+    mic = sc.default_microphone()
+    if args.micro:
+        found = [m for m in sc.all_microphones() if args.micro.lower() in m.name.lower()]
+        if not found:
+            print(f"MICRO_INCONNU {args.micro} — micros : {' | '.join(m.name for m in sc.all_microphones())}", flush=True)
+            sys.exit(2)
+        mic = found[0]
 
     key = read_key()
     if not key:
@@ -185,7 +199,7 @@ def main():
     url = f"{args.serveur}?language={locale}"
     # Every output, not only Windows' default one: Teams can play on another device than the default.
     sources = [("Autres", [sc.get_microphone(s.name, include_loopback=True) for s in sc.all_speakers()]),
-               ("Moi", [sc.default_microphone()])]
+               ("Moi", [mic])]
     ready = {}
     for source, devices in sources:
         q = queue.Queue(maxsize=600)  # 60 s of audio at most if the network stalls
