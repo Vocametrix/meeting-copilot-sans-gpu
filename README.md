@@ -30,14 +30,7 @@ En fin de réunion, le compte rendu liste aussi les écarts entre ce qui a été
    /plugin marketplace add Vocametrix/meeting-copilot-sans-gpu
    /plugin install reunion@meeting-copilot-sans-gpu
    ```
-5. Enregistrez votre clé API Vocametrix, sans la coller dans Claude :
-   1. Ouvrez PowerShell, copiez cette commande, collez-la et appuyez sur Entrée :
-      ```powershell
-      New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\reunion" | Out-Null; Read-Host "Clé API Vocametrix" -AsSecureString | ConvertFrom-SecureString | Set-Content "$env:LOCALAPPDATA\reunion\cle.txt"
-      ```
-      PowerShell affiche « Clé API Vocametrix: » et attend.
-   2. Sur https://www.vocametrix.com/profile, bloc « Your API Key », cliquez « Copy ».
-   3. Revenez dans PowerShell, collez la clé (clic droit ou Ctrl+V ; rien ne s'affiche, c'est normal) et appuyez sur Entrée. Elle est chiffrée par Windows pour votre seul compte utilisateur.
+5. Copiez votre clé API Vocametrix : sur https://www.vocametrix.com/profile, bloc « Your API Key », cliquez « Copy ». Au premier `/reunion:meeting`, une fenêtre Windows s'ouvre : collez la clé dans le champ « Mot de passe », puis cliquez OK. Ne la collez pas dans Claude. Elle est chiffrée par Windows pour votre seul compte utilisateur. Pour changer de clé plus tard, tapez `/reunion:meeting cle`.
 
 ## À chaque réunion
 
