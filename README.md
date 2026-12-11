@@ -1,4 +1,4 @@
-# Réunion en direct avec Claude Code (PC sans carte graphique)
+# Réunion en direct avec Claude Code (pour PC sans GPU)
 
 Pendant une réunion Teams ou Zoom, Claude lit la transcription toutes les minutes. Il affiche dans le terminal les questions qui vous sont posées, avec une réponse tirée de vos documents, ainsi que les décisions et les actions. À la fin, il écrit le compte rendu dans le dossier `meetings/`.
 
