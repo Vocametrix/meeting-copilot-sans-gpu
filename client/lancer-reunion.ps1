@@ -1,6 +1,6 @@
 ﻿# Double-click launcher: asks for the meeting language and an optional subject,
 # then starts Claude Code in the folder given as argument with /reunion:meeting.
-# Copied to %LOCALAPPDATA%\reunion by the skill; Reunion.bat calls it.
+# Reunion.bat updates the plugin, then calls this file from the marketplace clone.
 param([string]$Dossier = (Get-Location).Path)
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
@@ -46,9 +46,5 @@ if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
     [System.Windows.Forms.MessageBox]::Show("Claude Code est introuvable. Installez-le, puis réessayez.", "Réunion avec Claude") | Out-Null
     exit 1
 }
-# Latest plugin before every meeting; offline or on failure, the installed version is used.
-Write-Host "Mise à jour du plugin réunion..."
-claude plugin marketplace update meeting-copilot-sans-gpu
-claude plugin update reunion@meeting-copilot-sans-gpu
 Set-Location -LiteralPath $Dossier
 claude "$commande"

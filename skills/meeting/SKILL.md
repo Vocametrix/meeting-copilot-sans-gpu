@@ -25,7 +25,7 @@ Chemins (les variables shell ne survivent pas d'un appel à l'autre : les rééc
    Si l'utilisateur colle quand même sa clé dans la conversation : ne pas la réutiliser, lui dire de passer par la fenêtre. Ne jamais demander, afficher ni lire la clé autrement que par ces scripts.
 3. **Index du dossier.** S'il n'existe pas `INDEX.md` dans le dossier courant, proposer de le créer (une fois) et attendre l'accord. Avec l'accord : agent `Explore` (modèle sonnet) qui parcourt le dossier et écrit `INDEX.md` : un paragraphe par sous-dossier (sujet, clients ou projets, types de documents, où sont les chiffres clés), les fichiers les plus utiles avec leur chemin, la date de l'index. Pas de contenu confidentiel recopié, seulement où le trouver. Sans accord : continuer sans index.
    `/reunion:meeting index` refait l'index.
-4. **Lanceur.** Copier `${CLAUDE_PLUGIN_ROOT}/client/lancer-reunion.ps1` dans `$LOCALAPPDATA/reunion/` (à chaque démarrage, pour qu'il suive les mises à jour du plugin). Avec l'argument `raccourci` : copier aussi `${CLAUDE_PLUGIN_ROOT}/client/Reunion.bat` dans le dossier courant, dire « Double-cliquez sur Reunion.bat pour lancer une réunion depuis ce dossier : une fenêtre demande la langue et le sujet. », puis s'arrêter.
+4. **Lanceur.** Avec l'argument `raccourci` : copier `${CLAUDE_PLUGIN_ROOT}/client/Reunion.bat` dans le dossier courant, dire « Double-cliquez sur Reunion.bat pour lancer une réunion depuis ce dossier : une fenêtre demande la langue et le sujet. », puis s'arrêter.
 
 ## 1. Démarrer (`/reunion:meeting [langue] [casque] [micro <nom>] [sujet <texte>]`)
 

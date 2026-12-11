@@ -50,7 +50,7 @@ En fin de réunion, le compte rendu liste aussi les écarts entre ce qui a été
 
 ## Lancer d'un double-clic
 
-Dans Claude Code ouvert depuis le dossier de la réunion, tapez une fois `/reunion:meeting raccourci`. Claude dépose `Reunion.bat` dans ce dossier. Ensuite, double-cliquez sur `Reunion.bat` : une fenêtre demande la langue et, si vous le souhaitez, le sujet de la réunion, puis Claude Code met l'outil à jour, démarre dans ce dossier et lance la transcription.
+Placez [`Reunion.bat`](client/Reunion.bat) dans le dossier de la réunion (ou tapez `/reunion:meeting raccourci` dans Claude Code ouvert depuis ce dossier). Il suffit de Claude Code et de Python : au premier double-clic, il installe l'outil lui-même. Ensuite, double-cliquez sur `Reunion.bat` : une fenêtre demande la langue et, si vous le souhaitez, le sujet de la réunion, puis Claude Code met l'outil à jour, démarre dans ce dossier et lance la transcription.
 
 ## Bon à savoir
 
